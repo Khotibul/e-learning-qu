@@ -28,10 +28,10 @@ export default async function CetakRaportPage({ params }: { params: Promise<{ id
   const namaSekolah = site?.siteName || "E-Learning QU"
 
   return (
-    <main className="min-h-screen bg-slate-100 print:bg-white py-6">
+    <main className="min-h-screen bg-[#eef3ff] py-6 print:bg-white">
       <div className="mx-auto max-w-[210mm] px-4 print:px-0">
         <TombolCetak />
-        <article className="bg-white text-slate-900 shadow print:shadow-none print:max-w-none p-8 sm:p-10 print:p-0 text-[12px] leading-relaxed relative">
+        <article className="relative bg-[#ffffff] p-8 text-[#0f172a] shadow print:max-w-none print:p-0 print:shadow-none sm:p-10 text-[12px] leading-relaxed">
           {raport.status !== "TERBIT" && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <span className="rotate-[-30deg] text-6xl font-black text-slate-200/80 tracking-widest">DRAFT</span>
@@ -57,7 +57,7 @@ export default async function CetakRaportPage({ params }: { params: Promise<{ id
           <section className="mt-5">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-100">
+                <tr className="bg-[#f1f5f9]">
                   <th className="border border-slate-400 px-2 py-1.5 text-center w-8">No</th>
                   <th className="border border-slate-400 px-2 py-1.5 text-left">Mata Pelajaran</th>
                   <th className="border border-slate-400 px-2 py-1.5 text-center w-16">Nilai</th>
@@ -68,7 +68,7 @@ export default async function CetakRaportPage({ params }: { params: Promise<{ id
               <tbody>
                 {raport.nilais.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="border border-slate-400 px-2 py-4 text-center text-slate-500">
+                    <td colSpan={5} className="border border-slate-400 px-2 py-4 text-center text-[#64748b]">
                       Belum ada nilai mata pelajaran.
                     </td>
                   </tr>

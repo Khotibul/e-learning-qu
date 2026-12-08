@@ -100,18 +100,18 @@ export default function HomePage() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className="fixed top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl"
+        className="fixed top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl"
       >
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2">
             {siteConfig.logoUrl ? (
               <img src={siteConfig.logoUrl} alt="Logo" className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover" />
             ) : (
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70">
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-cyan-400/30 bg-gradient-to-br from-cyan-400/20 to-blue-600/20 text-cyan-300 sm:h-9 sm:w-9">
+                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
             )}
-            <span className="text-lg sm:text-xl font-bold truncate max-w-[45vw] sm:max-w-none">{siteConfig.siteName}</span>
+            <span className="truncate max-w-[45vw] font-display text-lg font-semibold sm:max-w-none sm:text-xl">{siteConfig.siteName}</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <Link href="/login">
@@ -125,10 +125,10 @@ export default function HomePage() {
       </motion.nav>
 
       <section className="relative pt-24 pb-12 sm:pt-40 sm:pb-28">
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-950 dark:to-blue-950" />
-          <div className="absolute right-0 top-0 -z-10 h-[200px] w-[200px] sm:h-[500px] sm:w-[500px] translate-x-1/3 sm:translate-x-1/2 rounded-full bg-gradient-to-br from-blue-200/30 to-purple-200/30 blur-3xl dark:from-blue-800/20 dark:to-purple-800/20" />
-          <div className="absolute bottom-0 left-0 -z-10 h-[180px] w-[180px] sm:h-[400px] sm:w-[400px] -translate-x-1/4 sm:-translate-x-1/3 rounded-full bg-gradient-to-tr from-purple-200/20 to-pink-200/20 blur-3xl dark:from-purple-800/10 dark:to-pink-800/10" />
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[120px]" />
+          <div className="absolute -right-24 top-12 h-[380px] w-[380px] rounded-full bg-purple-600/10 blur-[110px]" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" />
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -140,7 +140,7 @@ export default function HomePage() {
           >
             <motion.div
               variants={itemVariants}
-              className="mb-6 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-center text-sm font-medium text-primary"
+              className="mb-6 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/5 px-4 py-1.5 text-center font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-cyan-300"
             >
               <Sparkles className="h-4 w-4 shrink-0 self-center" />
               <span className="break-words">{siteConfig.tagline}</span>
@@ -150,8 +150,8 @@ export default function HomePage() {
               className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-balance px-2 sm:px-0"
             >
               Belajar Jadi Lebih{" "}
-              <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-                Mudah & Menyenangkan
+              <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                Mudah &amp; Menyenangkan
               </span>
             </motion.h1>
             <motion.p
@@ -190,7 +190,8 @@ export default function HomePage() {
               transition={{ duration: 0.5 }}
               className="mx-auto max-w-2xl text-center"
             >
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">Fitur Unggulan</h2>
+              <p className="cyber-kicker justify-center">System Modules</p>
+              <h2 className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-balance">Fitur Unggulan</h2>
               <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-muted-foreground text-pretty px-4 sm:px-0">
                 Semua yang Anda butuhkan untuk pengalaman belajar mengajar yang lebih baik.
               </p>
@@ -252,8 +253,9 @@ export default function HomePage() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary to-purple-600 px-5 py-10 sm:px-16 sm:py-24 text-center text-white"
+            className="relative overflow-hidden rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-blue-700 via-blue-600 to-purple-700 px-5 py-10 text-center text-white shadow-[0_0_80px_-30px_rgba(34,211,238,0.5)] sm:rounded-3xl sm:px-16 sm:py-24"
           >
+            <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:36px_36px]" />
             <div className="relative">
               <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">Siap Memulai Perjalanan Belajar?</h2>
               <p className="mx-auto mt-2 sm:mt-4 max-w-xl text-sm sm:text-lg text-white/80 text-pretty break-words px-2 sm:px-0">
@@ -261,7 +263,7 @@ export default function HomePage() {
               </p>
               <div className="mt-6 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
                 <Link href="/login" className="w-full sm:w-auto">
-                  <Button size="lg" variant="secondary" className="gap-2 bg-white text-primary hover:bg-white/90 text-sm sm:text-base w-full sm:w-auto">
+                  <Button size="lg" variant="secondary" className="gap-2 border-transparent bg-[#f8fbff] text-blue-700 hover:bg-[#e8f2ff] text-sm sm:text-base w-full sm:w-auto">
                     Mulai Sekarang
                     <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
                   </Button>
@@ -272,7 +274,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-border py-6 sm:py-8">
+      <footer className="border-t border-border/60 py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 text-center text-xs sm:text-sm text-muted-foreground sm:px-6 lg:px-8">
           <p className="break-words">&copy; {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.</p>
         </div>

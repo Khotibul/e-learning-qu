@@ -111,8 +111,9 @@ function LoginForm() {
       transition={{ duration: 0.5 }}
       className="w-full max-w-md"
     >
-      <Card className="w-full border-none bg-background/60 backdrop-blur-xl shadow-2xl">
+      <Card className="w-full overflow-hidden border border-cyan-400/20 bg-card/90 shadow-[0_0_70px_-25px_rgba(34,211,238,0.45)] backdrop-blur-xl">
         <CardHeader className="items-center space-y-4 pb-6 pt-8 text-center">
+          <p className="cyber-kicker">Access Terminal</p>
           {mode !== "google" && (
             <Button variant="ghost" size="icon" className="absolute left-4 top-4" onClick={() => setMode("google")}>
               <ArrowLeft className="h-5 w-5" />
@@ -122,17 +123,17 @@ function LoginForm() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-purple-600 shadow-lg"
+            className="flex h-16 w-16 items-center justify-center rounded-xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/25 to-blue-600/25 text-cyan-600 shadow-[0_0_28px_-8px_rgba(34,211,238,0.7)] dark:text-cyan-300"
           >
             {siteConfig.logoUrl ? (
               <img src={siteConfig.logoUrl} alt={siteConfig.siteName} className="h-10 w-10 rounded-xl object-cover" />
             ) : (
-              <Sparkles className="h-8 w-8 text-white" />
+              <Sparkles className="h-8 w-8" />
             )}
           </motion.div>
           <div className="space-y-1">
-            <CardTitle className="text-xl sm:text-2xl font-bold">{siteConfig.siteName}</CardTitle>
-            <CardDescription className="text-base">
+            <CardTitle className="font-display text-xl font-bold sm:text-2xl">{siteConfig.siteName}</CardTitle>
+            <CardDescription className="font-mono text-[11px] uppercase tracking-[0.16em]">
               {mode === "google" && "Pilih metode masuk"}
               {mode === "siswa" && "Masuk sebagai Siswa"}
               {mode === "guru" && "Masuk sebagai Guru"}
@@ -164,7 +165,7 @@ function LoginForm() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">atau</span>
+                  <span className="bg-card px-2 text-muted-foreground">atau</span>
                 </div>
               </div>
 

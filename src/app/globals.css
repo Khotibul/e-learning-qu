@@ -3,55 +3,288 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(222.2 84% 4.9%);
-  --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(222.2 84% 4.9%);
-  --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(222.2 84% 4.9%);
-  --color-primary: hsl(221.2 83.2% 53.3%);
-  --color-primary-foreground: hsl(210 40% 98%);
-  --color-secondary: hsl(210 40% 96.1%);
-  --color-secondary-foreground: hsl(222.2 47.4% 11.2%);
-  --color-muted: hsl(210 40% 96.1%);
-  --color-muted-foreground: hsl(215.4 16.3% 46.9%);
-  --color-accent: hsl(210 40% 96.1%);
-  --color-accent-foreground: hsl(222.2 47.4% 11.2%);
-  --color-destructive: hsl(0 84.2% 60.2%);
-  --color-destructive-foreground: hsl(210 40% 98%);
-  --color-border: hsl(214.3 31.8% 91.4%);
-  --color-input: hsl(214.3 31.8% 91.4%);
-  --color-ring: hsl(221.2 83.2% 53.3%);
-  --radius: 0.75rem;
+  --color-background: #050a1c;
+  --color-foreground: #dbe7ff;
+  --color-card: #07112b;
+  --color-card-foreground: #dbe7ff;
+  --color-popover: #081334;
+  --color-popover-foreground: #dbe7ff;
+  --color-primary: #3b82f6;
+  --color-primary-foreground: #f8fbff;
+  --color-secondary: #0a1836;
+  --color-secondary-foreground: #dbe7ff;
+  --color-muted: #0a1836;
+  --color-muted-foreground: #8ba1c7;
+  --color-accent: #0e2148;
+  --color-accent-foreground: #e8f2ff;
+  --color-destructive: #f43f5e;
+  --color-destructive-foreground: #ffffff;
+  --color-border: rgba(56, 116, 200, 0.32);
+  --color-input: rgba(56, 116, 200, 0.4);
+  --color-ring: #22d3ee;
+  --radius: 0.6rem;
+
+  --font-sans: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
-.dark {
-  --color-background: hsl(222.2 84% 4.9%);
-  --color-foreground: hsl(210 40% 98%);
-  --color-card: hsl(222.2 84% 4.9%);
-  --color-card-foreground: hsl(210 40% 98%);
-  --color-popover: hsl(222.2 84% 4.9%);
-  --color-popover-foreground: hsl(210 40% 98%);
-  --color-primary: hsl(217.2 91.2% 59.8%);
-  --color-primary-foreground: hsl(222.2 47.4% 11.2%);
-  --color-secondary: hsl(217.2 32.6% 17.5%);
-  --color-secondary-foreground: hsl(210 40% 98%);
-  --color-muted: hsl(217.2 32.6% 17.5%);
-  --color-muted-foreground: hsl(215 20.2% 65.1%);
-  --color-accent: hsl(217.2 32.6% 17.5%);
-  --color-accent-foreground: hsl(210 40% 98%);
-  --color-destructive: hsl(0 62.8% 30.6%);
-  --color-destructive-foreground: hsl(210 40% 98%);
-  --color-border: hsl(217.2 32.6% 17.5%);
-  --color-input: hsl(217.2 32.6% 17.5%);
-  --color-ring: hsl(224.3 76.3% 48%);
+/* Tema terang mengikuti palet biru muda dari referensi. */
+html:not(.dark) {
+  --color-background: #eef3ff;
+  --color-foreground: #0b1020;
+  --color-card: #ffffff;
+  --color-card-foreground: #0b1020;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0b1020;
+  --color-primary: #2563eb;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f3f6ff;
+  --color-secondary-foreground: #1e293b;
+  --color-muted: #e8eefc;
+  --color-muted-foreground: #51618a;
+  --color-accent: #e4ecff;
+  --color-accent-foreground: #0b1020;
+  --color-border: rgba(37, 99, 235, 0.24);
+  --color-input: rgba(37, 99, 235, 0.32);
+  --color-ring: #2563eb;
 }
 
-* {
-  border-color: var(--color-border);
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+}
+
+html {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
 }
 
 body {
+  min-height: 100vh;
   background-color: var(--color-background);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(34, 211, 238, 0.09), transparent 62%),
+    radial-gradient(760px 460px at 92% 2%, rgba(168, 85, 247, 0.1), transparent 58%),
+    linear-gradient(rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.055) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
   color: var(--color-foreground);
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-feature-settings: "liga" 0;
 }
+
+html:not(.dark) body {
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(37, 99, 235, 0.1), transparent 62%),
+    radial-gradient(760px 460px at 92% 2%, rgba(124, 58, 237, 0.08), transparent 58%),
+    linear-gradient(rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+  color: #f8fbff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.45) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.4);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Panel khas referensi: biru gelap, garis biru, glow tipis. */
+.cyber-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(8, 19, 52, 0.94), rgba(6, 15, 38, 0.94));
+  border: 1px solid var(--color-border);
+  box-shadow:
+    inset 0 1px 0 rgba(34, 211, 238, 0.07),
+    inset 0 0 40px rgba(14, 165, 233, 0.035),
+    0 20px 45px -35px rgba(0, 0, 0, 0.9);
+}
+
+.cyber-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.6), rgba(168, 85, 247, 0.45), transparent);
+}
+
+html:not(.dark) .cyber-panel {
+  background: linear-gradient(180deg, #ffffff, #f7faff);
+  box-shadow: 0 10px 30px -24px rgba(37, 99, 235, 0.45);
+}
+
+.cyber-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #67e8f9;
+}
+
+.cyber-kicker::before {
+  content: "//";
+  color: #3b82f6;
+  letter-spacing: 0;
+}
+
+html:not(.dark) .cyber-kicker {
+  color: #0e7490;
+}
+
+.cyber-gradient-text {
+  background-image: linear-gradient(90deg, #22d3ee 0%, #3b82f6 48%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cyber-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 9px rgba(52, 211, 153, 0.95);
+}
+
+/* Penyesuaian halaman lama yang masih memakai warna terang eksplisit. */
+.dark [class~="text-gray-400"],
+.dark [class~="text-gray-500"],
+.dark [class~="text-gray-600"],
+.dark [class~="text-slate-400"],
+.dark [class~="text-slate-500"],
+.dark [class~="text-slate-600"] {
+  color: #8ba1c7 !important;
+}
+
+.dark [class~="text-gray-700"],
+.dark [class~="text-gray-800"],
+.dark [class~="text-gray-900"],
+.dark [class~="text-slate-700"],
+.dark [class~="text-slate-800"],
+.dark [class~="text-slate-900"] {
+  color: #dbe7ff !important;
+}
+
+.dark [class~="bg-white"],
+.dark [class~="bg-slate-50"],
+.dark [class~="bg-slate-100"],
+.dark [class~="bg-gray-50"],
+.dark [class~="bg-gray-100"],
+.dark [class~="bg-zinc-50"],
+.dark [class~="bg-zinc-100"] {
+  background-color: #081334 !important;
+}
+
+.dark [class~="border-slate-200"],
+.dark [class~="border-slate-300"],
+.dark [class~="border-gray-200"],
+.dark [class~="border-gray-300"] {
+  border-color: rgba(56, 116, 200, 0.32) !important;
+}
+
+.dark [class~="bg-blue-50"],
+.dark [class~="bg-blue-100"] { background-color: rgba(59, 130, 246, 0.12) !important; }
+.dark [class~="bg-sky-50"],
+.dark [class~="bg-sky-100"] { background-color: rgba(14, 165, 233, 0.12) !important; }
+.dark [class~="bg-cyan-50"],
+.dark [class~="bg-cyan-100"] { background-color: rgba(6, 182, 212, 0.12) !important; }
+.dark [class~="bg-emerald-50"],
+.dark [class~="bg-emerald-100"] { background-color: rgba(16, 185, 129, 0.12) !important; }
+.dark [class~="bg-green-50"],
+.dark [class~="bg-green-100"] { background-color: rgba(34, 197, 94, 0.12) !important; }
+.dark [class~="bg-amber-50"],
+.dark [class~="bg-amber-100"] { background-color: rgba(245, 158, 11, 0.12) !important; }
+.dark [class~="bg-orange-50"],
+.dark [class~="bg-orange-100"] { background-color: rgba(249, 115, 22, 0.12) !important; }
+.dark [class~="bg-red-50"],
+.dark [class~="bg-red-100"] { background-color: rgba(239, 68, 68, 0.12) !important; }
+.dark [class~="bg-rose-50"],
+.dark [class~="bg-rose-100"] { background-color: rgba(244, 63, 94, 0.12) !important; }
+.dark [class~="bg-pink-50"],
+.dark [class~="bg-pink-100"] { background-color: rgba(236, 72, 153, 0.12) !important; }
+.dark [class~="bg-purple-50"],
+.dark [class~="bg-purple-100"] { background-color: rgba(168, 85, 247, 0.12) !important; }
+.dark [class~="bg-violet-50"],
+.dark [class~="bg-violet-100"] { background-color: rgba(139, 92, 246, 0.12) !important; }
+.dark [class~="bg-indigo-50"],
+.dark [class~="bg-indigo-100"] { background-color: rgba(99, 102, 241, 0.12) !important; }
+.dark [class~="bg-teal-50"],
+.dark [class~="bg-teal-100"] { background-color: rgba(20, 184, 166, 0.12) !important; }
+.dark [class~="bg-yellow-50"],
+.dark [class~="bg-yellow-100"] { background-color: rgba(234, 179, 8, 0.12) !important; }
+
+.dark [class~="text-blue-600"],
+.dark [class~="text-blue-700"],
+.dark [class~="text-blue-800"],
+.dark [class~="text-sky-600"],
+.dark [class~="text-sky-700"],
+.dark [class~="text-cyan-600"],
+.dark [class~="text-cyan-700"],
+.dark [class~="text-indigo-600"],
+.dark [class~="text-indigo-700"] { color: #7dd3fc !important; }
+
+.dark [class~="text-emerald-600"],
+.dark [class~="text-emerald-700"],
+.dark [class~="text-emerald-800"],
+.dark [class~="text-green-600"],
+.dark [class~="text-green-700"],
+.dark [class~="text-green-800"],
+.dark [class~="text-teal-600"],
+.dark [class~="text-teal-700"] { color: #6ee7b7 !important; }
+
+.dark [class~="text-amber-600"],
+.dark [class~="text-amber-700"],
+.dark [class~="text-amber-800"],
+.dark [class~="text-orange-600"],
+.dark [class~="text-orange-700"],
+.dark [class~="text-yellow-600"],
+.dark [class~="text-yellow-700"] { color: #fcd34d !important; }
+
+.dark [class~="text-red-600"],
+.dark [class~="text-red-700"],
+.dark [class~="text-red-800"],
+.dark [class~="text-rose-600"],
+.dark [class~="text-rose-700"],
+.dark [class~="text-pink-600"],
+.dark [class~="text-pink-700"] { color: #fda4af !important; }
+
+.dark [class~="text-purple-600"],
+.dark [class~="text-purple-700"],
+.dark [class~="text-violet-600"],
+.dark [class~="text-violet-700"] { color: #d8b4fe !important; }
