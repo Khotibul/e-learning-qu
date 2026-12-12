@@ -1,4 +1,5 @@
 ﻿import "package:flutter/material.dart";
+import "package:file_picker/file_picker.dart";
 import "package:provider/provider.dart";
 import "../../providers/auth_provider.dart";
 import "../../services/api_service.dart";
@@ -36,6 +37,11 @@ class _SiswaPengaturanNewState extends State<SiswaPengaturanNew> {
   String agama = "";
   String email = "";
   String kelas = "";
+  // dokumen pendukung biodata
+  String ijazahUrl = "";
+  String kkUrl = "";
+  bool uploadingIjazah = false;
+  bool uploadingKk = false;
 
   final lamaCtrl = TextEditingController();
   final baruCtrl = TextEditingController();
@@ -72,6 +78,8 @@ class _SiswaPengaturanNewState extends State<SiswaPengaturanNew> {
             pekerjaanIbuCtrl.text = "${bio["pekerjaanIbu"] ?? ""}";
             asalSekolahCtrl.text = "${bio["asalSekolah"] ?? ""}";
             noTelpWaliCtrl.text = "${bio["noTelpWali"] ?? ""}";
+            ijazahUrl = "${bio["ijazahUrl"] ?? ""}";
+            kkUrl = "${bio["kkUrl"] ?? ""}";
           }
           email = "${v["user"]?["email"] ?? ""}";
           kelas = "${v["kelas"]?["nama"] ?? ""}";
@@ -150,6 +158,109 @@ class _SiswaPengaturanNewState extends State<SiswaPengaturanNew> {
     } finally {
       if (mounted) setState(() => savingPassword = false);
     }
+  }
+
+  // ── Dokumen pendukung: ijazah/SKL & Kartu Keluarga ──
+  Future<void> _unggahDokumen(String jenis) async {
+    final label = jenis == "ijazah" ? "Ijazah/SKL" : "Kartu Keluarga";
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        dialogTitle: "Pilih $label",
+        type: FileType.custom,
+        allowedExtensions: const ["pdf", "jpg", "jpeg", "png", "webp"],
+      );
+      if (result == null || result.files.isEmpty) return;
+      final path = result.files.first.path;
+      if (path == null) {
+        _snack("Berkas tidak dapat dibaca", color: const Color(0xFFEF4444));
+        return;
+      }
+      setState(() {
+        if (jenis == "ijazah") {
+          uploadingIjazah = true;
+        } else {
+          uploadingKk = true;
+        }
+      });
+      final url = await ApiService.uploadFile("/api/mobile/biodata/dokumen?jenis=$jenis", path);
+      if (!mounted) return;
+      setState(() {
+        if (jenis == "ijazah") {
+          ijazahUrl = url;
+        } else {
+          kkUrl = url;
+        }
+      });
+      _snack("$label berhasil diunggah");
+    } catch (e) {
+      _snack("Gagal: ${e.toString().replaceFirst("Exception: ", "")}", color: const Color(0xFFEF4444));
+    } finally {
+      if (mounted) {
+        setState(() {
+          if (jenis == "ijazah") {
+            uploadingIjazah = false;
+          } else {
+            uploadingKk = false;
+          }
+        });
+      }
+    }
+  }
+
+  Future<void> _hapusDokumen(String jenis) async {
+    final label = jenis == "ijazah" ? "Ijazah/SKL" : "Kartu Keluarga";
+    try {
+      await ApiService.delete("/api/mobile/biodata/dokumen?jenis=$jenis");
+      if (!mounted) return;
+      setState(() {
+        if (jenis == "ijazah") {
+          ijazahUrl = "";
+        } else {
+          kkUrl = "";
+        }
+      });
+      _snack("$label dihapus");
+    } catch (e) {
+      _snack("Gagal: ${e.toString().replaceFirst("Exception: ", "")}", color: const Color(0xFFEF4444));
+    }
+  }
+
+  Widget _dokumenRow(String jenis, String label, IconData icon) {
+    final ada = (jenis == "ijazah" ? ijazahUrl : kkUrl).isNotEmpty;
+    final sibuk = jenis == "ijazah" ? uploadingIjazah : uploadingKk;
+    return Row(children: [
+      Icon(icon, size: 20, color: const Color(0xFF334155)),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(
+            ada ? "Sudah diunggah" : "Belum ada dokumen",
+            style: TextStyle(fontSize: 11, color: ada ? const Color(0xFF059669) : const Color(0xFF64748B)),
+          ),
+        ]),
+      ),
+      if (ada)
+        IconButton(
+          tooltip: "Hapus $label",
+          visualDensity: VisualDensity.compact,
+          onPressed: sibuk ? null : () => _hapusDokumen(jenis),
+          icon: const Icon(Icons.delete_outline, size: 18, color: Color(0xFFEF4444)),
+        ),
+      OutlinedButton.icon(
+        onPressed: sibuk ? null : () => _unggahDokumen(jenis),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: const Size(0, 34),
+          visualDensity: VisualDensity.compact,
+        ),
+        icon: sibuk
+            ? const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.upload_file, size: 15),
+        label: Text(ada ? "Ganti" : "Unggah", style: const TextStyle(fontSize: 12)),
+      ),
+    ]);
   }
 
   @override
@@ -293,6 +404,21 @@ class _SiswaPengaturanNewState extends State<SiswaPengaturanNew> {
                       TextField(controller: asalSekolahCtrl, decoration: _dec("Asal Sekolah"), textCapitalization: TextCapitalization.words),
                       const SizedBox(height: 10),
                       TextField(controller: noTelpWaliCtrl, decoration: _dec("No. Telepon Wali"), keyboardType: TextInputType.phone),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text("Dokumen Pendukung", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      const SizedBox(height: 4),
+                      const Text("Unggah ijazah/SKL dan Kartu Keluarga (PDF atau gambar, maks 10MB).", style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                      const SizedBox(height: 12),
+                      _dokumenRow("ijazah", "Ijazah / SKL", Icons.description_outlined),
+                      const Divider(height: 20),
+                      _dokumenRow("kk", "Kartu Keluarga (KK)", Icons.family_restroom_outlined),
                     ]),
                   ),
                 ),

@@ -24,7 +24,15 @@ export async function GET(req: Request) {
       prisma.siswa.findUnique({ where: { id: siswa.id }, select: { id: true, nama: true, nis: true, nisn: true, alamat: true, noTelp: true, user: { select: { id: true, email: true, name: true, image: true } }, kelas: { select: { nama: true } } } }),
       prisma.biodataOrang.findUnique({ where: { userId: siswa.userId } }),
     ]);
-    return NextResponse.json({ ...data, biodata }, { headers: corsHeaders });
+    // Sertakan URL dokumen biodata (ijazah/KK) agar aplikasi bisa menampilkan status.
+    const biodataView = biodata
+      ? {
+          ...biodata,
+          ijazahUrl: biodata.ijazahUploadId ? `/api/upload/${biodata.ijazahUploadId}` : null,
+          kkUrl: biodata.kkUploadId ? `/api/upload/${biodata.kkUploadId}` : null,
+        }
+      : null;
+    return NextResponse.json({ ...data, biodata: biodataView }, { headers: corsHeaders });
   } catch (e) { console.error(e); return NextResponse.json({ error: "Gagal" }, { status: 500, headers: corsHeaders }) }
 }
 

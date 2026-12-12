@@ -252,6 +252,74 @@ export async function hapusFotoProfil(userId: string) {
   await prisma.user.update({ where: { id: userId }, data: { image: null } })
 }
 
+// ─── DOKUMEN BIODATA SISWA (IJAZAH & KK) ────────────────────────────────
+// Berkas disimpan apa adanya di tabel Upload (PDF/gambar) — tanpa sharp,
+// karena dokumen bukan foto profil. Akses PRIVAT: hanya pemilik & Admin.
+
+export const DOKUMEN_MAX_BYTES = 10 * 1024 * 1024
+
+export type JenisDokumenBiodata = "ijazah" | "kk"
+
+export const DOKUMEN_BIODATA = {
+  ijazah: { field: "ijazahUploadId", label: "Ijazah / SKL" },
+  kk: { field: "kkUploadId", label: "Kartu Keluarga" },
+} as const satisfies Record<JenisDokumenBiodata, { field: "ijazahUploadId" | "kkUploadId"; label: string }>
+
+/** Deteksi tipe dokumen dari magic bytes; null = tidak didukung. */
+function sniffDokumenFormat(b: Buffer): { ext: string; mime: string } | null {
+  const img = sniffImageFormat(b)
+  if (img === "jpeg") return { ext: "jpg", mime: "image/jpeg" }
+  if (img === "png") return { ext: "png", mime: "image/png" }
+  if (img === "webp") return { ext: "webp", mime: "image/webp" }
+  if (b.length >= 5 && b.toString("ascii", 0, 5) === "%PDF-") return { ext: "pdf", mime: "application/pdf" }
+  return null
+}
+
+/**
+ * Unggah/ganti dokumen biodata (ijazah atau KK) milik satu user.
+ * Baris Upload lama dibiarkan sebagai arsip; referensi biodata dipindah.
+ */
+export async function simpanDokumenBiodata(userId: string, jenis: JenisDokumenBiodata, file: File) {
+  const meta = DOKUMEN_BIODATA[jenis]
+  if (!meta) throw new Error("Jenis dokumen tidak dikenal")
+  if (!file || file.size === 0) throw new Error("File belum dipilih")
+  if (file.size > DOKUMEN_MAX_BYTES) throw new Error(`Ukuran dokumen maksimal ${DOKUMEN_MAX_BYTES / 1024 / 1024}MB`)
+
+  const raw = Buffer.from(await file.arrayBuffer())
+  const format = sniffDokumenFormat(raw)
+  if (!format) throw new Error("Format dokumen harus PDF, JPG, PNG, atau WebP")
+
+  const stamp = new Date().toISOString().slice(0, 10)
+  const upload = await prisma.upload.create({
+    data: {
+      filename: `${jenis}-${stamp}-${userId.slice(0, 8)}.${format.ext}`,
+      mime: format.mime,
+      size: raw.length,
+      data: raw,
+      userId,
+      akses: "PRIVAT",
+    },
+  })
+
+  const data = { [meta.field]: upload.id, dokumenUpdatedAt: new Date() }
+  await prisma.biodataOrang.upsert({
+    where: { userId },
+    create: { userId, ...data },
+    update: data,
+  })
+  return { url: `/api/upload/${upload.id}` }
+}
+
+/** Lepas referensi dokumen biodata (baris Upload tetap tersimpan sebagai arsip). */
+export async function hapusDokumenBiodata(userId: string, jenis: JenisDokumenBiodata) {
+  const meta = DOKUMEN_BIODATA[jenis]
+  if (!meta) throw new Error("Jenis dokumen tidak dikenal")
+  await prisma.biodataOrang.updateMany({
+    where: { userId },
+    data: { [meta.field]: null, dokumenUpdatedAt: new Date() },
+  })
+}
+
 /**
  * Biodata lengkap satu orang (by userId) — gabungan identitas pribadi
  * + peran (guru/siswa/santri) + relasi wali + status fingerprint.
@@ -312,6 +380,7 @@ export async function getBiodataLengkap(userId: string, opts?: { full?: boolean 
           asalSekolah: b.asalSekolah, noTelpWali: b.noTelpWali,
           kontakDaruratNama: b.kontakDaruratNama, kontakDaruratHubungan: b.kontakDaruratHubungan, kontakDaruratTelp: b.kontakDaruratTelp,
           fotoUrl: fotoUrl(b.fotoUploadId), fotoThumbUrl: fotoUrl(b.fotoThumbId), fotoUpdatedAt: b.fotoUpdatedAt,
+          ijazahUrl: fotoUrl(b.ijazahUploadId), kkUrl: fotoUrl(b.kkUploadId), dokumenUpdatedAt: b.dokumenUpdatedAt,
         }
       : null,
     guru: user.guru,

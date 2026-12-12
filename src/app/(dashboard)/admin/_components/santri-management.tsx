@@ -21,8 +21,10 @@ import {
   getSantris, getSiswaOpts, createSantriDariSiswa, createSantriNonformal, updateSantri, deleteSantri,
   getWaliOpts, createWali, deleteWali, assignWaliToSantri, unassignWaliFromSantri,
   updateKeberadaan, getSantriStatusLog, getSantriBiodata, simpanBiodataSantri, getSantriDetail,
+  unggahDokumenSantri, hapusDokumenSantri,
 } from "../santri/actions"
-import { BiodataFields, BiodataRingkas, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import { BiodataFields, BiodataRingkas, DokumenBiodataFields, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import type { JenisDokumenBiodata } from "@/lib/biodata"
 
 interface SantriWaliItem { isPrimary: boolean; wali: { id: string; nama: string; hubungan: string; noTelp: string | null } }
 interface Santri {
@@ -190,6 +192,23 @@ export function SantriManagement(props: Props) {
     getSantriBiodata(s.id)
       .then((b) => setBiodata(biodataKeForm(b)))
       .catch(() => toast.error("Gagal memuat data diri santri"))
+  }
+
+  function setDokumenUrl(jenis: JenisDokumenBiodata, url: string) {
+    setBiodata((b) => ({ ...b, [jenis === "ijazah" ? "ijazahUrl" : "kkUrl"]: url }))
+  }
+
+  const handleUnggahDokumen = async (jenis: JenisDokumenBiodata, formData: FormData) => {
+    if (!editing) throw new Error("Simpan santri terlebih dahulu sebelum mengunggah dokumen")
+    const res = await unggahDokumenSantri(editing.id, jenis, formData)
+    setDokumenUrl(jenis, res.url)
+    return res
+  }
+
+  const handleHapusDokumen = async (jenis: JenisDokumenBiodata) => {
+    if (!editing) return
+    await hapusDokumenSantri(editing.id, jenis)
+    setDokumenUrl(jenis, "")
   }
 
   const handleEdit = async (e: React.FormEvent) => {
@@ -578,6 +597,19 @@ export function SantriManagement(props: Props) {
               <p className="text-xs text-muted-foreground">Boleh diisi Admin bila santri belum melengkapinya sendiri.</p>
             </div>
             <BiodataFields value={biodata} onChange={setBiodata} idPrefix="santri" tampilkanAlamat />
+            {editing && (
+              <div className="border-t pt-4">
+                <p className="text-sm font-semibold">Dokumen Pendukung</p>
+                <p className="mb-3 text-xs text-muted-foreground">Unggah ijazah/SKL dan Kartu Keluarga santri (PDF atau gambar, maks 10MB).</p>
+                <DokumenBiodataFields
+                  ijazahUrl={biodata.ijazahUrl}
+                  kkUrl={biodata.kkUrl}
+                  onUnggah={handleUnggahDokumen}
+                  onHapus={handleHapusDokumen}
+                  idPrefix="santri"
+                />
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => { setEditOpen(false); setEditing(null) }}>Batal</Button>
               <Button type="submit" disabled={submitting}>

@@ -3158,6 +3158,10 @@ model BiodataOrang {
   fotoUploadId          String?       @db.Uuid
   fotoThumbId           String?       @db.Uuid
   fotoUpdatedAt         DateTime?
+  // ── dokumen pendukung biodata siswa (referensi baris Upload) ──
+  ijazahUploadId        String?       @db.Uuid // ijazah / SKL sekolah asal
+  kkUploadId            String?       @db.Uuid // kartu keluarga
+  dokumenUpdatedAt      DateTime?
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 

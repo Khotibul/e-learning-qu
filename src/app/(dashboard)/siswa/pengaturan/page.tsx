@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Save, Loader2, Key, User, Users } from "lucide-react"
-import { getSiswaProfile, updateSiswaProfile, updateSiswaPassword, getSiswaBiodata, updateSiswaBiodata } from "../actions"
-import { BiodataFields, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import { getSiswaProfile, updateSiswaProfile, updateSiswaPassword, getSiswaBiodata, updateSiswaBiodata, unggahDokumenBiodataSiswa, hapusDokumenBiodataSiswa } from "../actions"
+import { BiodataFields, DokumenBiodataFields, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import type { JenisDokumenBiodata } from "@/lib/biodata"
 
 interface ProfileData {
   id: string
@@ -87,6 +88,21 @@ export default function SiswaPengaturanPage() {
     } finally {
       setSavingBiodata(false)
     }
+  }
+
+  function setDokumenUrl(jenis: JenisDokumenBiodata, url: string) {
+    setBiodata((b) => ({ ...b, [jenis === "ijazah" ? "ijazahUrl" : "kkUrl"]: url }))
+  }
+
+  async function handleUnggahDokumen(jenis: JenisDokumenBiodata, formData: FormData) {
+    const res = await unggahDokumenBiodataSiswa(jenis, formData)
+    setDokumenUrl(jenis, res.url)
+    return res
+  }
+
+  async function handleHapusDokumen(jenis: JenisDokumenBiodata) {
+    await hapusDokumenBiodataSiswa(jenis)
+    setDokumenUrl(jenis, "")
   }
 
   async function handleChangePassword() {
@@ -194,6 +210,17 @@ export default function SiswaPengaturanPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <BiodataFields value={biodata} onChange={setBiodata} idPrefix="siswa" />
+          <div className="border-t pt-4">
+            <p className="text-sm font-semibold">Dokumen Pendukung</p>
+            <p className="mb-3 text-xs text-muted-foreground">Unggah ijazah/SKL dan Kartu Keluarga (PDF atau gambar, maks 10MB).</p>
+            <DokumenBiodataFields
+              ijazahUrl={biodata.ijazahUrl}
+              kkUrl={biodata.kkUrl}
+              onUnggah={handleUnggahDokumen}
+              onHapus={handleHapusDokumen}
+              idPrefix="siswa"
+            />
+          </div>
           <div className="flex justify-end pt-2">
             <Button onClick={handleSaveBiodata} disabled={savingBiodata}>
               {savingBiodata ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}

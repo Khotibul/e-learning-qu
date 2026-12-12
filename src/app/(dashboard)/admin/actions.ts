@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcryptjs"
-import { upsertBiodata, type BiodataInput } from "@/lib/biodata"
+import { upsertBiodata, simpanDokumenBiodata, hapusDokumenBiodata, type BiodataInput, type JenisDokumenBiodata } from "@/lib/biodata"
 import { bersihkanNomor, cekIdentitasSiswa, cekNipUnik, pesanDuplikat } from "@/lib/identitas"
 
 // ─── DASHBOARD ───────────────────────────────────────────
@@ -188,7 +188,13 @@ export async function getMurids(params: {
       take: limit,
       orderBy: { createdAt: "desc" },
       include: {
-        user: { select: { email: true, isActive: true } },
+        user: {
+          select: {
+            email: true,
+            isActive: true,
+            biodata: { select: { ijazahUploadId: true, kkUploadId: true } },
+          },
+        },
         kelas: { select: { nama: true } },
       },
     }),
@@ -287,6 +293,28 @@ export async function simpanBiodataMurid(siswaId: string, data: BiodataInput) {
   const result = await upsertBiodata(siswa.userId, data, "admin")
   revalidatePath("/(dashboard)/admin/murid")
   return result
+}
+
+/** Admin mengunggah ijazah/KK murid. */
+export async function unggahDokumenMurid(siswaId: string, jenis: JenisDokumenBiodata, formData: FormData) {
+  await requireAdmin()
+  const siswa = await prisma.siswa.findUnique({ where: { id: siswaId }, select: { userId: true } })
+  if (!siswa) throw new Error("Murid tidak ditemukan")
+  const file = formData.get("file")
+  if (!(file instanceof File)) throw new Error("File belum dipilih")
+  const result = await simpanDokumenBiodata(siswa.userId, jenis, file)
+  revalidatePath("/(dashboard)/admin/murid")
+  return result
+}
+
+/** Admin melepas ijazah/KK murid. */
+export async function hapusDokumenMurid(siswaId: string, jenis: JenisDokumenBiodata) {
+  await requireAdmin()
+  const siswa = await prisma.siswa.findUnique({ where: { id: siswaId }, select: { userId: true } })
+  if (!siswa) throw new Error("Murid tidak ditemukan")
+  await hapusDokumenBiodata(siswa.userId, jenis)
+  revalidatePath("/(dashboard)/admin/murid")
+  return { success: true }
 }
 
 export async function deleteMurid(id: string) {

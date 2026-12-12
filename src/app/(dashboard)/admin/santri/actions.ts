@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcryptjs"
 import type { StatusSantri, HubunganWali, StatusKehadiranSantri, JenisStatusLog } from "@prisma/client"
-import { upsertBiodata, type BiodataInput } from "@/lib/biodata"
+import { upsertBiodata, simpanDokumenBiodata, hapusDokumenBiodata, type BiodataInput, type JenisDokumenBiodata } from "@/lib/biodata"
 import { bersihkanNomor, cekNisNoSantriUnik, pesanDuplikat } from "@/lib/identitas"
 
 async function requireAdmin() {
@@ -185,6 +185,28 @@ export async function simpanBiodataSantri(santriId: string, data: BiodataInput) 
   const result = await upsertBiodata(santri.userId, data, "admin")
   revalidatePath("/admin/santri")
   return result
+}
+
+/** Admin mengunggah ijazah/KK santri. */
+export async function unggahDokumenSantri(santriId: string, jenis: JenisDokumenBiodata, formData: FormData) {
+  await requireAdmin()
+  const santri = await prisma.santri.findUnique({ where: { id: santriId }, select: { userId: true } })
+  if (!santri) throw new Error("Santri tidak ditemukan")
+  const file = formData.get("file")
+  if (!(file instanceof File)) throw new Error("File belum dipilih")
+  const result = await simpanDokumenBiodata(santri.userId, jenis, file)
+  revalidatePath("/admin/santri")
+  return result
+}
+
+/** Admin melepas ijazah/KK santri. */
+export async function hapusDokumenSantri(santriId: string, jenis: JenisDokumenBiodata) {
+  await requireAdmin()
+  const santri = await prisma.santri.findUnique({ where: { id: santriId }, select: { userId: true } })
+  if (!santri) throw new Error("Santri tidak ditemukan")
+  await hapusDokumenBiodata(santri.userId, jenis)
+  revalidatePath("/admin/santri")
+  return { success: true }
 }
 
 export async function updateKeberadaan(

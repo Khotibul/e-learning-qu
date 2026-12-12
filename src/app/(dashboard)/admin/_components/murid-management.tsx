@@ -51,6 +51,8 @@ Loader2,
   FileText,
   KeyRound,
   Eye,
+  Check,
+  X,
 } from "lucide-react"
 import {
   getMurids,
@@ -63,8 +65,11 @@ import {
   getMuridBiodata,
   simpanBiodataMurid,
   getMuridDetail,
+  unggahDokumenMurid,
+  hapusDokumenMurid,
 } from "../actions"
-import { BiodataFields, BiodataRingkas, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import { BiodataFields, BiodataRingkas, DokumenBiodataFields, BIODATA_FORM_KOSONG, biodataKeForm, formKeBiodata, type BiodataForm } from "@/components/biodata-fields"
+import type { JenisDokumenBiodata } from "@/lib/biodata"
 
 interface Murid {
   id: string
@@ -76,7 +81,11 @@ interface Murid {
   kelasId: string | null
   jabatan: string | null
   deletedAt: Date | null
-  user: { email: string; isActive: boolean }
+  user: {
+    email: string
+    isActive: boolean
+    biodata?: { ijazahUploadId: string | null; kkUploadId: string | null } | null
+  }
   kelas: { nama: string } | null
 }
 
@@ -192,6 +201,31 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
       cell: ({ row }) => row.original.kelas?.nama || "-",
     },
     {
+      header: "Dokumen",
+      cell: ({ row }) => {
+        const b = row.original.user.biodata
+        const dokumen = [
+          { label: "Ijazah", ada: Boolean(b?.ijazahUploadId) },
+          { label: "KK", ada: Boolean(b?.kkUploadId) },
+        ]
+        return (
+          <div className="flex flex-wrap gap-1">
+            {dokumen.map((d) => (
+              <Badge
+                key={d.label}
+                variant={d.ada ? "success" : "outline"}
+                title={d.ada ? `${d.label} sudah diunggah` : `${d.label} belum ada`}
+                className={d.ada ? "gap-1" : "gap-1 text-muted-foreground"}
+              >
+                {d.ada ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
+                {d.label}
+              </Badge>
+            ))}
+          </div>
+        )
+      },
+    },
+    {
       header: "Jabatan",
       cell: ({ row }) => {
         const j = row.original.jabatan
@@ -251,6 +285,23 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
     getSortedRowModel: getSortedRowModel(),
     manualPagination: true, pageCount: totalPages, rowCount: total,
   })
+
+  function setDokumenUrl(jenis: JenisDokumenBiodata, url: string) {
+    setBiodata((b) => ({ ...b, [jenis === "ijazah" ? "ijazahUrl" : "kkUrl"]: url }))
+  }
+
+  async function handleUnggahDokumen(jenis: JenisDokumenBiodata, formData: FormData) {
+    if (!editing) throw new Error("Simpan murid terlebih dahulu sebelum mengunggah dokumen")
+    const res = await unggahDokumenMurid(editing.id, jenis, formData)
+    setDokumenUrl(jenis, res.url)
+    return res
+  }
+
+  async function handleHapusDokumen(jenis: JenisDokumenBiodata) {
+    if (!editing) return
+    await hapusDokumenMurid(editing.id, jenis)
+    setDokumenUrl(jenis, "")
+  }
 
   /** Alamat murid ada di form utama (Siswa.alamat), bukan di biodata. */
   function biodataMurid() {
@@ -527,6 +578,23 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
               </div>
               <div className="col-span-2">
                 <BiodataFields value={biodata} onChange={setBiodata} idPrefix="murid" />
+              </div>
+              <div className="col-span-2 border-t pt-4">
+                <p className="text-sm font-semibold">Dokumen Pendukung</p>
+                <p className="mb-3 text-xs text-muted-foreground">
+                  {editing
+                    ? "Unggah ijazah/SKL dan Kartu Keluarga murid (PDF atau gambar, maks 10MB)."
+                    : "Ijazah dan Kartu Keluarga dapat diunggah setelah murid disimpan."}
+                </p>
+                {editing && (
+                  <DokumenBiodataFields
+                    ijazahUrl={biodata.ijazahUrl}
+                    kkUrl={biodata.kkUrl}
+                    onUnggah={handleUnggahDokumen}
+                    onHapus={handleHapusDokumen}
+                    idPrefix="murid"
+                  />
+                )}
               </div>
               {!editing && (
                 <div className="space-y-2 col-span-2">

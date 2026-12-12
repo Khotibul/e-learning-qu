@@ -10,7 +10,7 @@ import bcrypt from "bcryptjs"
 import { trackMateriOpened, trackMateriCompleted, trackAssessmentDimulai, trackAssessmentSelesai } from "@/lib/agents/learning-analytics"
 import { getKebijakanHarian, ajukanAbsensiManual } from "@/lib/absensi-harian"
 import { isAssessmentLocked } from "@/lib/assessment-guard"
-import { upsertBiodata, type BiodataInput } from "@/lib/biodata"
+import { upsertBiodata, simpanDokumenBiodata, hapusDokumenBiodata, type BiodataInput, type JenisDokumenBiodata } from "@/lib/biodata"
 import { bersihkanNomor, cekIdentitasSiswa } from "@/lib/identitas"
 
 export async function getCurrentSiswa() {
@@ -639,6 +639,26 @@ export async function updateSiswaBiodata(data: BiodataInput) {
   const result = await upsertBiodata(session.user.id, data, "self")
   revalidatePath("/(dashboard)/siswa/pengaturan")
   return result
+}
+
+/** Unggah ijazah/KK milik siswa login (disimpan sebagai Upload PRIVAT). */
+export async function unggahDokumenBiodataSiswa(jenis: JenisDokumenBiodata, formData: FormData) {
+  const session = await auth()
+  if (!session?.user?.id) redirect("/login")
+  const file = formData.get("file")
+  if (!(file instanceof File)) throw new Error("File belum dipilih")
+  const result = await simpanDokumenBiodata(session.user.id, jenis, file)
+  revalidatePath("/(dashboard)/siswa/pengaturan")
+  return result
+}
+
+/** Hapus (lepas) ijazah/KK milik siswa login. */
+export async function hapusDokumenBiodataSiswa(jenis: JenisDokumenBiodata) {
+  const session = await auth()
+  if (!session?.user?.id) redirect("/login")
+  await hapusDokumenBiodata(session.user.id, jenis)
+  revalidatePath("/(dashboard)/siswa/pengaturan")
+  return { success: true }
 }
 
 export async function updateSiswaPassword(data: { passwordLama: string; passwordBaru: string }) {

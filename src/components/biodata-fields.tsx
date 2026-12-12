@@ -1,8 +1,12 @@
 "use client"
 
+import { useRef, useState } from "react"
+import { toast } from "react-hot-toast"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { BiodataInput } from "@/lib/biodata"
+import { ExternalLink, FileText, Loader2, Trash2, Upload } from "lucide-react"
+import type { BiodataInput, JenisDokumenBiodata } from "@/lib/biodata"
 
 /** Nilai form biodata keluarga — semua string agar cocok dengan input HTML. */
 export type BiodataForm = {
@@ -19,6 +23,9 @@ export type BiodataForm = {
   asalSekolah: string
   noTelpWali: string
   alamat: string
+  /** URL dokumen yang sudah diunggah (hanya tampilan — tidak ikut formKeBiodata). */
+  ijazahUrl: string
+  kkUrl: string
 }
 
 export const BIODATA_FORM_KOSONG: BiodataForm = {
@@ -35,6 +42,8 @@ export const BIODATA_FORM_KOSONG: BiodataForm = {
   asalSekolah: "",
   noTelpWali: "",
   alamat: "",
+  ijazahUrl: "",
+  kkUrl: "",
 }
 
 export const AGAMA_OPTIONS = ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu"]
@@ -53,6 +62,8 @@ type BiodataRecord = Partial<{
   asalSekolah: string | null
   noTelpWali: string | null
   alamat: string | null
+  ijazahUploadId: string | null
+  kkUploadId: string | null
 }>
 
 /** Biodata dari server (Date ISO/Date) → nilai form. */
@@ -76,6 +87,8 @@ export function biodataKeForm(b?: BiodataRecord | null): BiodataForm {
     asalSekolah: b.asalSekolah ?? "",
     noTelpWali: b.noTelpWali ?? "",
     alamat: b.alamat ?? "",
+    ijazahUrl: b.ijazahUploadId ? `/api/upload/${b.ijazahUploadId}` : "",
+    kkUrl: b.kkUploadId ? `/api/upload/${b.kkUploadId}` : "",
   }
 }
 
@@ -145,6 +158,25 @@ export function BiodataRingkas({ biodata }: { biodata?: BiodataRecord | null }) 
       <div className="space-y-0.5 sm:col-span-2">
         <dt className="text-xs text-muted-foreground">Alamat (biodata)</dt>
         <dd className="text-sm">{b.alamat || "-"}</dd>
+      </div>
+      <div className="space-y-0.5 sm:col-span-2">
+        <dt className="text-xs text-muted-foreground">Dokumen</dt>
+        <dd className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {b.ijazahUploadId ? (
+            <a href={`/api/upload/${b.ijazahUploadId}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+              <ExternalLink className="h-3.5 w-3.5" /> Ijazah / SKL
+            </a>
+          ) : (
+            <span className="text-muted-foreground">Ijazah / SKL: belum ada</span>
+          )}
+          {b.kkUploadId ? (
+            <a href={`/api/upload/${b.kkUploadId}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+              <ExternalLink className="h-3.5 w-3.5" /> Kartu Keluarga
+            </a>
+          ) : (
+            <span className="text-muted-foreground">Kartu Keluarga: belum ada</span>
+          )}
+        </dd>
       </div>
     </dl>
   )
@@ -307,6 +339,127 @@ export function BiodataFields({ value, onChange, idPrefix = "bio", tampilkanAlam
           />
         </div>
       )}
+    </div>
+  )
+}
+
+// ─── DOKUMEN BIODATA (IJAZAH & KK) ──────────────────────────────────────
+
+type DokumenSlot = {
+  jenis: JenisDokumenBiodata
+  label: string
+  hint: string
+  url: string
+}
+
+type DokumenProps = {
+  ijazahUrl: string
+  kkUrl: string
+  /** Unggah file (FormData berisi `file`), kembalikan URL dokumen baru. */
+  onUnggah: (jenis: JenisDokumenBiodata, formData: FormData) => Promise<{ url: string }>
+  /** Lepas dokumen yang tersimpan. */
+  onHapus: (jenis: JenisDokumenBiodata) => Promise<unknown>
+  idPrefix?: string
+}
+
+/** Unggah ijazah/SKL dan Kartu Keluarga (PDF/JPG/PNG/WebP, maks 10MB). */
+export function DokumenBiodataFields({ ijazahUrl, kkUrl, onUnggah, onHapus, idPrefix = "dok" }: DokumenProps) {
+  const [uploading, setUploading] = useState<JenisDokumenBiodata | null>(null)
+  const [menghapus, setMenghapus] = useState<JenisDokumenBiodata | null>(null)
+  const ijazahRef = useRef<HTMLInputElement>(null)
+  const kkRef = useRef<HTMLInputElement>(null)
+
+  const slots: DokumenSlot[] = [
+    { jenis: "ijazah", label: "Ijazah / SKL", hint: "Ijazah atau Surat Keterangan Lulus sekolah asal", url: ijazahUrl },
+    { jenis: "kk", label: "Kartu Keluarga (KK)", hint: "Pindai/foto Kartu Keluarga yang masih berlaku", url: kkUrl },
+  ]
+
+  async function handleFile(jenis: JenisDokumenBiodata, file: File | undefined, input: HTMLInputElement | null) {
+    if (!file) return
+    setUploading(jenis)
+    try {
+      const fd = new FormData()
+      fd.append("file", file)
+      await onUnggah(jenis, fd)
+      toast.success(`${jenis === "ijazah" ? "Ijazah/SKL" : "Kartu Keluarga"} berhasil diunggah`)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal mengunggah dokumen")
+    } finally {
+      setUploading(null)
+      if (input) input.value = ""
+    }
+  }
+
+  async function handleHapus(jenis: JenisDokumenBiodata) {
+    setMenghapus(jenis)
+    try {
+      await onHapus(jenis)
+      toast.success("Dokumen dihapus")
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal menghapus dokumen")
+    } finally {
+      setMenghapus(null)
+    }
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {slots.map((s) => {
+        const ref = s.jenis === "ijazah" ? ijazahRef : kkRef
+        const sedangUnggah = uploading === s.jenis
+        const sedangHapus = menghapus === s.jenis
+        const inputId = `${idPrefix}-${s.jenis}`
+        return (
+          <div key={s.jenis} className="space-y-2 rounded-lg border border-dashed border-border/70 p-3">
+            <div className="flex items-start gap-2">
+              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0">
+                <Label htmlFor={inputId}>{s.label}</Label>
+                <p className="text-xs text-muted-foreground">{s.hint}</p>
+              </div>
+            </div>
+
+            {s.url ? (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+                  <ExternalLink className="h-3.5 w-3.5" /> Lihat dokumen
+                </a>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={sedangHapus || sedangUnggah}
+                  onClick={() => handleHapus(s.jenis)}
+                >
+                  {sedangHapus ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Trash2 className="mr-1 h-3.5 w-3.5" />}
+                  Hapus
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Belum ada dokumen.</p>
+            )}
+
+            <input
+              id={inputId}
+              ref={ref}
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => handleFile(s.jenis, e.target.files?.[0], e.target)}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={sedangUnggah || sedangHapus}
+              onClick={() => ref.current?.click()}
+            >
+              {sedangUnggah ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Upload className="mr-1 h-3.5 w-3.5" />}
+              {s.url ? "Ganti dokumen" : "Unggah dokumen"}
+            </Button>
+          </div>
+        )
+      })}
     </div>
   )
 }
