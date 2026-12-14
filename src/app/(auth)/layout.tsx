@@ -1,22 +1,16 @@
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
-      <div className="pointer-events-none absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full bg-cyan-500/10 blur-[110px]" />
-      <div className="pointer-events-none absolute -bottom-48 -right-32 h-[460px] w-[460px] rounded-full bg-purple-600/10 blur-[120px]" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f4f7f9] p-4 py-10 sm:p-6">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-emerald-200/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-blue-200/40 blur-3xl" />
 
-      <div className="pointer-events-none absolute inset-x-4 top-4 hidden items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground/60 sm:flex">
-        <span className="flex items-center gap-2">
-          <span className="cyber-status-dot" /> Secure Access
-        </span>
-        <span>Node 01 // Auth Gateway</span>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-4 bottom-4 hidden items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground/40 sm:flex">
-        <span>E-Learning // Terminal</span>
-        <span>Encrypted Session</span>
-      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0d7d57] via-[#1d6fe5] to-[#f4b625]" />
 
       <div className="relative w-full max-w-md">{children}</div>
+
+      <p className="absolute bottom-4 left-0 right-0 text-center text-[11px] text-muted-foreground">
+        Portal E-Learning &middot; Akses aman untuk guru, siswa, dan pengelola sekolah
+      </p>
     </div>
   )
 }

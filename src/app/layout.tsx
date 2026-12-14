@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google"
+import { Inter, Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import { Providers } from "@/lib/providers"
 import { prisma } from "@/lib/prisma"
 import { unstable_cache } from "next/cache"
 
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" })
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" })
 
 const getFaviconUrl = unstable_cache(
   async () => {
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${jetbrains.variable} ${spaceGrotesk.variable} antialiased`}>
+      <body className={`${inter.variable} ${jakarta.variable} antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

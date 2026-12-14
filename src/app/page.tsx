@@ -3,13 +3,12 @@
 import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { motion } from "framer-motion"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   BookOpen, FileText, BarChart3, Users, Target, GraduationCap,
   ArrowRight, Sparkles, Globe, Shield, Zap, Heart, Star, Award, TrendingUp,
+  Menu, X, CheckCircle2, ClipboardList, ScanFace, MessageCircle, MapPin, Mail, Phone,
 } from "lucide-react"
 
 const iconMap: Record<string, React.ElementType> = {
@@ -17,41 +16,28 @@ const iconMap: Record<string, React.ElementType> = {
   Sparkles, Globe, Shield, Zap, Heart, Star, Award, TrendingUp,
 }
 
-const colorGradients = [
-  "from-blue-500 to-cyan-500",
-  "from-purple-500 to-pink-500",
-  "from-orange-500 to-red-500",
-  "from-green-500 to-emerald-500",
-  "from-violet-500 to-indigo-500",
-  "from-rose-500 to-pink-500",
-  "from-cyan-500 to-blue-500",
-  "from-amber-500 to-orange-500",
-  "from-teal-500 to-green-500",
-  "from-indigo-500 to-purple-500",
+const aksesCepat = [
+  { label: "Materi Belajar", desc: "Bahan ajar digital", href: "/login", icon: BookOpen },
+  { label: "Ujian Online", desc: "Latihan & penilaian", href: "/login", icon: ClipboardList },
+  { label: "Nilai & Raport", desc: "Hasil belajar", href: "/login", icon: BarChart3 },
+  { label: "Absensi", desc: "Kehadiran harian", href: "/login", icon: ScanFace },
+  { label: "Pengumuman", desc: "Informasi sekolah", href: "/login", icon: MessageCircle },
+  { label: "Multi Peran", desc: "Guru, siswa, admin", href: "/login", icon: Users },
 ]
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: "easeOut" as const },
-  },
-}
 
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const checkedRef = useRef(false)
-  const [siteConfig, setSiteConfig] = useState<any>({ siteName: "E-Learning QU", tagline: "Platform E-Learning Modern", description: "", logoUrl: "", aboutTitle: "Tentang Kami", aboutText: "" })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [siteConfig, setSiteConfig] = useState<any>({
+    siteName: "E-Learning QU",
+    tagline: "Platform E-Learning Modern",
+    description: "",
+    logoUrl: "",
+    aboutTitle: "Tentang Kami",
+    aboutText: "",
+  })
   const [features, setFeatures] = useState<any[]>([])
 
   useEffect(() => {
@@ -95,188 +81,318 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="fixed top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl"
-      >
-        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
+    <div className="min-h-screen overflow-x-hidden bg-white">
+      {/* Bilah atas */}
+      <div className="bg-[#075e41] text-white">
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-[11px] sm:px-6 lg:px-8">
+          <p className="flex items-center gap-2 truncate">
+            <Shield className="h-3.5 w-3.5 shrink-0 text-emerald-200" />
+            <span className="truncate">Belajar, mengajar, dan mengelola sekolah dalam satu portal.</span>
+          </p>
+          <div className="flex shrink-0 items-center gap-4">
+            <Link href="/login" className="hover:text-emerald-200">Masuk</Link>
+            <span className="text-white/30">|</span>
+            <Link href="/login" className="hover:text-emerald-200">Bantuan</Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
             {siteConfig.logoUrl ? (
-              <img src={siteConfig.logoUrl} alt="Logo" className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover" />
+              <img src={siteConfig.logoUrl} alt="Logo" className="h-10 w-10 rounded-xl object-cover" />
             ) : (
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-cyan-400/30 bg-gradient-to-br from-cyan-400/20 to-blue-600/20 text-cyan-300 sm:h-9 sm:w-9">
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0d7d57] text-white">
+                <GraduationCap className="h-6 w-6" />
               </div>
             )}
-            <span className="truncate max-w-[45vw] font-display text-lg font-semibold sm:max-w-none sm:text-xl">{siteConfig.siteName}</span>
+            <span className="min-w-0">
+              <span className="block truncate font-display text-lg font-bold leading-tight text-foreground">
+                {siteConfig.siteName}
+              </span>
+              <span className="block truncate text-[11px] font-medium text-muted-foreground">
+                {siteConfig.tagline}
+              </span>
+            </span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-4">
+
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 lg:flex">
+            <Link href="/" className="text-primary">Beranda</Link>
+            <Link href="#layanan" className="hover:text-primary">Layanan</Link>
+            <Link href="#fitur" className="hover:text-primary">Fitur</Link>
+            <Link href="#tentang" className="hover:text-primary">Tentang</Link>
+            <Link href="#kontak" className="hover:text-primary">Kontak</Link>
+          </nav>
+
+          <div className="hidden items-center gap-2 sm:flex">
             <Link href="/login">
-              <Button variant="ghost" size="sm" className="sm:h-10 sm:px-4">Masuk</Button>
+              <Button variant="outline" size="sm" className="font-semibold">Masuk</Button>
             </Link>
             <Link href="/login">
-              <Button size="sm" className="sm:h-10 sm:px-4">Daftar</Button>
+              <Button size="sm">Daftar Sekarang</Button>
             </Link>
           </div>
-        </div>
-      </motion.nav>
 
-      <section className="relative pt-24 pb-12 sm:pt-40 sm:pb-28">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[120px]" />
-          <div className="absolute -right-24 top-12 h-[380px] w-[380px] rounded-full bg-purple-600/10 blur-[110px]" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={containerVariants}
-            className="mx-auto max-w-3xl text-center"
+          <button
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-slate-600 sm:hidden"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Buka menu"
           >
-            <motion.div
-              variants={itemVariants}
-              className="mb-6 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2 rounded-md border border-cyan-400/30 bg-cyan-400/5 px-4 py-1.5 text-center font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-cyan-300"
-            >
-              <Sparkles className="h-4 w-4 shrink-0 self-center" />
-              <span className="break-words">{siteConfig.tagline}</span>
-            </motion.div>
-            <motion.h1
-              variants={itemVariants}
-              className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-balance px-2 sm:px-0"
-            >
-              Belajar Jadi Lebih{" "}
-              <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">
-                Mudah &amp; Menyenangkan
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div className="border-t border-border bg-white px-4 py-3 sm:hidden">
+            <nav className="flex flex-col gap-1 text-sm font-medium text-slate-600">
+              {[
+                ["Beranda", "/"],
+                ["Layanan", "#layanan"],
+                ["Fitur", "#fitur"],
+                ["Tentang", "#tentang"],
+                ["Kontak", "#kontak"],
+              ].map(([label, href]) => (
+                <Link key={label} href={href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-slate-50 hover:text-primary">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-3 flex gap-2">
+              <Link href="/login" className="flex-1">
+                <Button variant="outline" className="w-full">Masuk</Button>
+              </Link>
+              <Link href="/login" className="flex-1">
+                <Button className="w-full">Daftar</Button>
+              </Link>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden">
+        <img
+          src="/images/hero-sekolah.jpg"
+          alt="Suasana belajar siswa di kelas"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#043c2a]/95 via-[#075e41]/85 to-[#075e41]/35" />
+        <div className="mx-auto max-w-7xl px-4 pb-36 pt-14 sm:px-6 sm:pb-40 sm:pt-20 lg:px-8">
+          <div className="max-w-2xl text-white">
+            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-200">
+              <Sparkles className="h-4 w-4" /> Selamat Datang di
+            </p>
+            <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.15] sm:text-5xl">
+              {siteConfig.siteName}
+              <span className="mt-2 block text-xl font-bold text-white/95 sm:text-3xl">
+                Belajar Lebih Mudah, <span className="heading-underline">Berkembang Bersama</span>
               </span>
-            </motion.h1>
-            <motion.p
-              variants={itemVariants}
-              className="mt-3 sm:mt-6 text-sm sm:text-base lg:text-xl leading-6 sm:leading-8 text-muted-foreground text-pretty break-words px-4 sm:px-0"
-            >
-              {siteConfig.description || "Platform pembelajaran digital modern yang menghubungkan Guru dan Siswa dalam ekosistem belajar yang interaktif, terstruktur, dan menyenangkan."}
-            </motion.p>
-            <motion.div
-              variants={itemVariants}
-              className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
-            >
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button size="lg" className="gap-2 text-base w-full sm:w-auto">
-                  Mulai Belajar
-                  <ArrowRight className="h-5 w-5" />
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 sm:text-base">
+              {siteConfig.description || "Portal e-learning yang menghubungkan guru, siswa, dan pengelola sekolah dalam satu ruang belajar digital yang rapi, aman, dan menyenangkan."}
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/login">
+                <Button size="lg" className="w-full gap-2 bg-primary text-white hover:bg-[#185fc4] sm:w-auto">
+                  Mulai Belajar <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="#features" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="text-base w-full sm:w-auto">
-                  Pelajari Lebih Lanjut
+              <Link href="#fitur">
+                <Button size="lg" variant="outline" className="w-full border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white sm:w-auto">
+                  Lihat Fitur
                 </Button>
               </Link>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
+        </div>
+
+        {/* Akses cepat */}
+        <div id="layanan" className="mx-auto -mt-24 max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-white p-3 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] sm:grid-cols-3 sm:p-4 lg:grid-cols-6">
+            {aksesCepat.map((item) => {
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[#f4f9f6]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7f5ee] text-[#0d7d57] transition-colors group-hover:bg-[#0d7d57] group-hover:text-white">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[12px] font-bold text-foreground sm:text-[13px]">{item.label}</span>
+                    <span className="hidden truncate text-[11px] text-muted-foreground sm:block">{item.desc}</span>
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
         </div>
       </section>
 
-      {features.length > 0 && (
-        <section id="features" className="py-16 sm:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5 }}
-              className="mx-auto max-w-2xl text-center"
-            >
-              <p className="cyber-kicker justify-center">System Modules</p>
-              <h2 className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-balance">Fitur Unggulan</h2>
-              <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-muted-foreground text-pretty px-4 sm:px-0">
-                Semua yang Anda butuhkan untuk pengalaman belajar mengajar yang lebih baik.
+      {/* Tentang */}
+      <section id="tentang" className="bg-[#f7faf8] py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <div>
+              <div className="section-title">
+                <span className="section-title-icon"><GraduationCap className="h-5 w-5" /></span>
+                <h2 className="text-2xl font-extrabold sm:text-3xl">{siteConfig.aboutTitle || "Tentang Kami"}</h2>
+              </div>
+              <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
+                {siteConfig.aboutText || `${siteConfig.siteName} adalah portal pembelajaran digital yang memudahkan guru menyusun materi dan ujian, siswa belajar serta melihat hasil, dan pengelola sekolah memantau kegiatan belajar dalam satu tempat.`}
               </p>
-            </motion.div>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {["Materi dan ujian terpusat", "Nilai dan raport transparan", "Absensi digital", "Akses sesuai peran"].map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm font-medium text-slate-700">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0d7d57]" /> {item}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/login" className="mt-7 inline-block">
+                <Button className="gap-2">Masuk ke Portal <ArrowRight className="h-4 w-4" /></Button>
+              </Link>
+            </div>
 
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              variants={containerVariants}
-              className="mt-10 sm:mt-16 grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {features.map((feature, idx) => {
-                const Icon = iconMap[feature.icon] || FileText
-                const color = colorGradients[idx % colorGradients.length]
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { icon: BookOpen, label: "Modul Belajar", value: `${features.length || 6}+` },
+                { icon: Users, label: "Peran Pengguna", value: "3+" },
+                { icon: Globe, label: "Akses Online", value: "24/7" },
+                { icon: Shield, label: "Data Aman", value: "100%" },
+              ].map((s) => {
+                const Icon = s.icon
                 return (
-                  <motion.div key={feature.id || idx} variants={itemVariants}>
-                    <Card className="group relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-0 transition-opacity duration-300 group-hover:opacity-5`} />
-                      <CardContent className="p-5 sm:p-6">
-                        <div className={`mb-4 inline-flex rounded-xl bg-gradient-to-br ${color} p-3 text-white shadow-sm`}>
-                          <Icon className="h-6 w-6" />
-                        </div>
-                        <h3 className="mb-2 text-lg font-semibold break-words">{feature.title}</h3>
-                        <p className="text-sm text-muted-foreground text-pretty break-words">{feature.description}</p>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
+                  <div key={s.label} className="rounded-2xl border border-border bg-white p-5 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#e7f5ee] text-[#0d7d57]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <p className="mt-3 font-display text-2xl font-extrabold text-foreground">{s.value}</p>
+                    <p className="mt-1 text-xs font-medium text-muted-foreground">{s.label}</p>
+                  </div>
                 )
               })}
-            </motion.div>
-          </div>
-        </section>
-      )}
-
-      {siteConfig.aboutText && (
-        <section id="about" className="py-16 sm:py-28 bg-muted/30">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mx-auto max-w-3xl text-center"
-            >
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">{siteConfig.aboutTitle || "Tentang Kami"}</h2>
-              <p className="mt-4 sm:mt-6 text-sm sm:text-base lg:text-lg leading-6 sm:leading-8 text-muted-foreground text-pretty break-words">
-                {siteConfig.aboutText}
-              </p>
-            </motion.div>
-          </div>
-        </section>
-      )}
-
-      <section className="py-12 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="relative overflow-hidden rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-blue-700 via-blue-600 to-purple-700 px-5 py-10 text-center text-white shadow-[0_0_80px_-30px_rgba(34,211,238,0.5)] sm:rounded-3xl sm:px-16 sm:py-24"
-          >
-            <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:36px_36px]" />
-            <div className="relative">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-balance">Siap Memulai Perjalanan Belajar?</h2>
-              <p className="mx-auto mt-2 sm:mt-4 max-w-xl text-sm sm:text-lg text-white/80 text-pretty break-words px-2 sm:px-0">
-                Bergabunglah dengan ribuan Guru dan Siswa yang sudah menggunakan {siteConfig.siteName} untuk pengalaman belajar yang lebih baik.
-              </p>
-              <div className="mt-6 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-                <Link href="/login" className="w-full sm:w-auto">
-                  <Button size="lg" variant="secondary" className="gap-2 border-transparent bg-[#f8fbff] text-blue-700 hover:bg-[#e8f2ff] text-sm sm:text-base w-full sm:w-auto">
-                    Mulai Sekarang
-                    <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </Button>
-                </Link>
-              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      <footer className="border-t border-border/60 py-6 sm:py-8">
-        <div className="mx-auto max-w-7xl px-4 text-center text-xs sm:text-sm text-muted-foreground sm:px-6 lg:px-8">
-          <p className="break-words">&copy; {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.</p>
+      {/* Fitur */}
+      <section id="fitur" className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="section-title">
+              <span className="section-title-icon"><Sparkles className="h-5 w-5" /></span>
+              <div>
+                <h2 className="text-2xl font-extrabold sm:text-3xl">Fitur Unggulan</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Semua yang dibutuhkan untuk belajar dan mengajar.</p>
+              </div>
+            </div>
+            <Link href="/login">
+              <Button variant="outline" size="sm" className="gap-2 rounded-full">Lihat Semua <ArrowRight className="h-3.5 w-3.5" /></Button>
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(features.length > 0 ? features : [
+              { id: "materi", title: "Materi Pembelajaran", description: "Guru membagikan bahan ajar, siswa membuka materi kapan saja." },
+              { id: "ujian", title: "Ujian & Latihan", description: "Ujian online dengan penilaian otomatis dan hasil langsung." },
+              { id: "nilai", title: "Nilai & Raport", description: "Rekap nilai dan raport yang rapi serta mudah diunduh." },
+            ]).map((feature, idx) => {
+              const Icon = iconMap[feature.icon] || [BookOpen, FileText, BarChart3][idx % 3]
+              return (
+                <article key={feature.id || idx} className="group rounded-2xl border border-border bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#cfe0d8] hover:shadow-[0_18px_40px_-30px_rgba(13,125,87,0.55)]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e7f5ee] text-[#0d7d57] transition-colors group-hover:bg-[#0d7d57] group-hover:text-white">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold">{feature.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>
+                  <Link href="/login" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                    Baca selengkapnya <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-[#f7faf8] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 overflow-hidden rounded-2xl bg-gradient-to-r from-[#083b2b] to-[#0d7d57] px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center">
+            <div>
+              <h2 className="text-xl font-extrabold text-white sm:text-2xl">Siap memulai perjalanan belajar?</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
+                Masuk dengan akun sekolah Anda. Guru, siswa, dan pengelola sekolah punya ruang kerja masing-masing.
+              </p>
+            </div>
+            <Link href="/login" className="shrink-0">
+              <Button size="lg" className="gap-2 bg-primary text-white hover:bg-[#185fc4]">
+                Masuk Sekarang <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer id="kontak" className="bg-[#083b2b] text-white">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+          <div>
+            <div className="flex items-center gap-3">
+              {siteConfig.logoUrl ? (
+                <img src={siteConfig.logoUrl} alt="Logo" className="h-10 w-10 rounded-xl object-cover" />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-emerald-200">
+                  <GraduationCap className="h-6 w-6" />
+                </div>
+              )}
+              <div>
+                <p className="font-display text-lg font-bold">{siteConfig.siteName}</p>
+                <p className="text-[11px] text-white/60">{siteConfig.tagline}</p>
+              </div>
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">
+              Portal pembelajaran digital untuk guru, siswa, dan pengelola sekolah.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold">Tautan Cepat</h3>
+            <ul className="mt-4 space-y-2 text-sm text-white/70">
+              {[["Beranda", "/"], ["Fitur", "#fitur"], ["Tentang", "#tentang"], ["Masuk", "/login"]].map(([label, href]) => (
+                <li key={label}><Link href={href} className="hover:text-white">{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold">Layanan</h3>
+            <ul className="mt-4 space-y-2 text-sm text-white/70">
+              {["Materi & Ujian", "Nilai & Raport", "Absensi Digital", "Pengumuman"].map((label) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold">Kontak</h3>
+            <ul className="mt-4 space-y-3 text-sm text-white/70">
+              <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /> Sekolah Anda</li>
+              <li className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0" /> admin@{siteConfig.siteName?.toLowerCase().replace(/[^a-z0-9]+/g, "") || "sekolah"}.sch.id</li>
+              <li className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0" /> Hubungi admin sekolah</li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>&copy; {new Date().getFullYear()} {siteConfig.siteName}. Hak cipta dilindungi.</p>
+            <p className="text-emerald-200/80">Berilmu, Berakhlak, Berprestasi</p>
+          </div>
         </div>
       </footer>
     </div>

@@ -28,11 +28,11 @@ const statCards: {
 ]
 
 const quickActions = [
-  { label: "Buat Soal", href: "/guru/soal", icon: Plus, color: "bg-blue-500 hover:bg-blue-600" },
-  { label: "Buat Ujian", href: "/guru/ujian", icon: ClipboardList, color: "bg-green-500 hover:bg-green-600" },
-  { label: "Bank Soal", href: "/guru/bank-soal", icon: FileText, color: "bg-purple-500 hover:bg-purple-600" },
-  { label: "Nilai", href: "/guru/nilai", icon: GraduationCap, color: "bg-orange-500 hover:bg-orange-600" },
-  { label: "Analitik", href: "/guru/analitik", icon: TestTube, color: "bg-cyan-500 hover:bg-cyan-600" },
+  { label: "Buat Soal", href: "/guru/soal", icon: Plus, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Buat Ujian", href: "/guru/ujian", icon: ClipboardList, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Bank Soal", href: "/guru/bank-soal", icon: FileText, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Nilai", href: "/guru/nilai", icon: GraduationCap, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Analitik", href: "/guru/analitik", icon: TestTube, color: "bg-primary hover:bg-[#185fc4]" },
 ]
 
 export function GuruDashboardClient({ stats }: { stats: GuruDashboardStats }) {

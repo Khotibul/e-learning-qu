@@ -12,11 +12,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const role = ((session?.user as any)?.role || "SISWA") as Role
 
   return (
-    <div className="relative flex min-h-screen">
+    <div className="relative flex min-h-screen bg-background">
       <Sidebar role={role} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="relative flex-1 overflow-auto p-4 lg:p-6">
+        <main className="relative flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

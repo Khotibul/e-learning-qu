@@ -209,13 +209,13 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
           { label: "KK", ada: Boolean(b?.kkUploadId) },
         ]
         return (
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-nowrap gap-1 whitespace-nowrap">
             {dokumen.map((d) => (
               <Badge
                 key={d.label}
                 variant={d.ada ? "success" : "outline"}
                 title={d.ada ? `${d.label} sudah diunggah` : `${d.label} belum ada`}
-                className={d.ada ? "gap-1" : "gap-1 text-muted-foreground"}
+                className={d.ada ? "gap-1 whitespace-nowrap" : "gap-1 whitespace-nowrap text-muted-foreground"}
               >
                 {d.ada ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
                 {d.label}
@@ -247,7 +247,7 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
           )
         }
         return (
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Button variant="outline" size="sm" onClick={() => openDetail(m.id)} className="p-2 sm:px-3 sm:py-1">
               <Eye className="h-4 w-4" /><span className="hidden sm:inline ml-1">Detail</span>
             </Button>
@@ -267,7 +267,7 @@ const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; id: string; re
               <Edit className="h-4 w-4" /><span className="hidden sm:inline ml-1">Edit</span>
             </Button>
             <Button variant="outline" size="sm" onClick={() => setResetDialog({ open: true, id: m.id, nama: m.nama })} className="p-2 sm:px-3 sm:py-1">
-              <KeyRound className="h-4 w-4" /><span className="hidden sm:inline ml-1">Reset Password</span>
+              <KeyRound className="h-4 w-4" /><span className="hidden sm:inline ml-1" title="Reset Password">Reset</span>
             </Button>
             <Button variant="destructive" size="sm" onClick={() => setDeleteDialog({ open: true, id: m.id, restore: false })} className="p-2 sm:px-3 sm:py-1">
               <Trash2 className="h-4 w-4" /><span className="hidden sm:inline ml-1">Hapus</span>

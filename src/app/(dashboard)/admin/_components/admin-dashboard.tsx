@@ -42,12 +42,12 @@ const statCards = [
 ]
 
 const quickActions = [
-  { label: "Kelola Guru", href: "/admin/guru", icon: UserCheck, color: "bg-blue-500 hover:bg-blue-600" },
-  { label: "Kelola Murid", href: "/admin/murid", icon: Users, color: "bg-green-500 hover:bg-green-600" },
-  { label: "Kelola Kelas", href: "/admin/kelas", icon: School, color: "bg-pink-500 hover:bg-pink-600" },
-  { label: "Kelola Mapel", href: "/admin/mapel", icon: BookOpen, color: "bg-cyan-500 hover:bg-cyan-600" },
-  { label: "Lihat Statistik", href: "/admin/statistik", icon: BarChart3, color: "bg-purple-500 hover:bg-purple-600" },
-  { label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone, color: "bg-orange-500 hover:bg-orange-600" },
+  { label: "Kelola Guru", href: "/admin/guru", icon: UserCheck, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Kelola Murid", href: "/admin/murid", icon: Users, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Kelola Kelas", href: "/admin/kelas", icon: School, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Kelola Mapel", href: "/admin/mapel", icon: BookOpen, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Lihat Statistik", href: "/admin/statistik", icon: BarChart3, color: "bg-primary hover:bg-[#185fc4]" },
+  { label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone, color: "bg-primary hover:bg-[#185fc4]" },
 ]
 
 export function AdminDashboardClient({ stats }: { stats: Stats }) {

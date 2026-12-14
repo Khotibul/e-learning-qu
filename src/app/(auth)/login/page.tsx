@@ -111,9 +111,10 @@ function LoginForm() {
       transition={{ duration: 0.5 }}
       className="w-full max-w-md"
     >
-      <Card className="w-full overflow-hidden border border-cyan-400/20 bg-card/90 shadow-[0_0_70px_-25px_rgba(34,211,238,0.45)] backdrop-blur-xl">
+      <Card className="w-full overflow-hidden border-border bg-white shadow-[0_24px_70px_-40px_rgba(15,23,42,0.45)]">
         <CardHeader className="items-center space-y-4 pb-6 pt-8 text-center">
-          <p className="cyber-kicker">Access Terminal</p>
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0d7d57] via-[#1d6fe5] to-[#f4b625]" />
+          <p className="cyber-kicker">Portal Sekolah</p>
           {mode !== "google" && (
             <Button variant="ghost" size="icon" className="absolute left-4 top-4" onClick={() => setMode("google")}>
               <ArrowLeft className="h-5 w-5" />
@@ -123,7 +124,7 @@ function LoginForm() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="flex h-16 w-16 items-center justify-center rounded-xl border border-cyan-400/30 bg-gradient-to-br from-cyan-400/25 to-blue-600/25 text-cyan-600 shadow-[0_0_28px_-8px_rgba(34,211,238,0.7)] dark:text-cyan-300"
+            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e7f5ee] text-[#0d7d57]"
           >
             {siteConfig.logoUrl ? (
               <img src={siteConfig.logoUrl} alt={siteConfig.siteName} className="h-10 w-10 rounded-xl object-cover" />
@@ -133,7 +134,7 @@ function LoginForm() {
           </motion.div>
           <div className="space-y-1">
             <CardTitle className="font-display text-xl font-bold sm:text-2xl">{siteConfig.siteName}</CardTitle>
-            <CardDescription className="font-mono text-[11px] uppercase tracking-[0.16em]">
+            <CardDescription className="text-[11px] font-semibold uppercase tracking-[0.14em]">
               {mode === "google" && "Pilih metode masuk"}
               {mode === "siswa" && "Masuk sebagai Siswa"}
               {mode === "guru" && "Masuk sebagai Guru"}
@@ -146,12 +147,11 @@ function LoginForm() {
           {mode === "google" && (
             <>
               <Button
-                variant="outline"
                 size="lg"
                 className="w-full gap-3 text-base"
                 onClick={() => signIn("google", { callbackUrl: "/register" })}
               >
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
+                <svg className="h-5 w-5 rounded-full bg-white p-0.5" viewBox="0 0 24 24">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
                   <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
                   <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />

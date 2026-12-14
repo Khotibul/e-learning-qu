@@ -2,16 +2,16 @@ import { cn } from "@/lib/utils"
 import { type VariantProps, cva } from "class-variance-authority"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider transition-colors focus:outline-none focus:ring-1 focus:ring-ring",
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-ring/30",
   {
     variants: {
       variant: {
-        default: "border-cyan-400/30 bg-cyan-400/10 text-cyan-300 hover:bg-cyan-400/20",
-        secondary: "border-border bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive: "border-rose-400/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
-        outline: "border-border text-foreground",
-        success: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",
-        warning: "border-amber-400/30 bg-amber-500/10 text-amber-300",
+        default: "border-blue-200 bg-blue-50 text-blue-700",
+        secondary: "border-transparent bg-slate-100 text-slate-600",
+        destructive: "border-red-200 bg-red-50 text-red-600",
+        outline: "border-border bg-white text-muted-foreground",
+        success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        warning: "border-amber-200 bg-amber-50 text-amber-700",
       },
     },
     defaultVariants: { variant: "default" },

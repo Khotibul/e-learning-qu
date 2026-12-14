@@ -22,17 +22,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} disableTransitionOnChange>
           {children}
           <Toaster
             position="top-right"
             toastOptions={{
-              className: "rounded-md border shadow-lg font-mono text-sm",
+              className: "rounded-xl border shadow-lg text-sm",
               duration: 4000,
               style: {
-                background: "#081334",
-                color: "#dbe7ff",
-                border: "1px solid rgba(56,116,200,0.45)",
+                background: "#ffffff",
+                color: "#16212b",
+                border: "1px solid #e3e9f0",
               },
             }}
           />
