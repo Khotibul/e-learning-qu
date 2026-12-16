@@ -1,11 +1,12 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "react-hot-toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ExternalLink, FileText, Loader2, Trash2, Upload } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Camera, ExternalLink, FileText, Loader2, RotateCcw, Trash2, Upload } from "lucide-react"
 import type { BiodataInput, JenisDokumenBiodata } from "@/lib/biodata"
 
 /** Nilai form biodata keluarga — semua string agar cocok dengan input HTML. */
@@ -362,17 +363,115 @@ type DokumenProps = {
   idPrefix?: string
 }
 
-/** Unggah ijazah/SKL dan Kartu Keluarga (PDF/JPG/PNG/WebP, maks 10MB). */
+/** Unggah ijazah/SKL dan Kartu Keluarga: ambil foto lewat kamera atau unggah file (PDF/JPG/PNG/WebP, maks 10MB). */
 export function DokumenBiodataFields({ ijazahUrl, kkUrl, onUnggah, onHapus, idPrefix = "dok" }: DokumenProps) {
   const [uploading, setUploading] = useState<JenisDokumenBiodata | null>(null)
   const [menghapus, setMenghapus] = useState<JenisDokumenBiodata | null>(null)
   const ijazahRef = useRef<HTMLInputElement>(null)
   const kkRef = useRef<HTMLInputElement>(null)
 
+  // Kamera langsung
+  const [kamera, setKamera] = useState<{ jenis: JenisDokumenBiodata; label: string } | null>(null)
+  const [menghadap, setMenghadap] = useState<"environment" | "user">("environment")
+  const [kameraSiap, setKameraSiap] = useState(false)
+  const [errorKamera, setErrorKamera] = useState<string | null>(null)
+  const [menangkap, setMenangkap] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+
   const slots: DokumenSlot[] = [
     { jenis: "ijazah", label: "Ijazah / SKL", hint: "Ijazah atau Surat Keterangan Lulus sekolah asal", url: ijazahUrl },
     { jenis: "kk", label: "Kartu Keluarga (KK)", hint: "Pindai/foto Kartu Keluarga yang masih berlaku", url: kkUrl },
   ]
+
+  function hentikanStream() {
+    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current = null
+    if (videoRef.current) videoRef.current.srcObject = null
+    setKameraSiap(false)
+  }
+
+  useEffect(() => {
+    if (!kamera) return
+    let batal = false
+    setErrorKamera(null)
+    setKameraSiap(false)
+    async function nyalakan() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setErrorKamera("Perangkat/browser ini tidak mendukung kamera (butuh HTTPS). Gunakan tombol Unggah file.")
+        return
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: menghadap }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false,
+        })
+        if (batal) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
+        streamRef.current = stream
+        let video = videoRef.current
+        if (!video) {
+          await new Promise((r) => requestAnimationFrame(r))
+          video = videoRef.current
+        }
+        if (!video) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
+        video.srcObject = stream
+        video.muted = true
+        video.playsInline = true
+        await video.play().catch(() => {})
+        if (!batal) setKameraSiap(true)
+      } catch (e) {
+        if (batal) return
+        const nama = (e as { name?: string })?.name
+        if (nama === "NotAllowedError" || nama === "SecurityError") {
+          setErrorKamera("Izin kamera ditolak. Izinkan akses kamera di browser, lalu coba lagi.")
+        } else if (nama === "NotFoundError" || nama === "DevicesNotFoundError") {
+          setErrorKamera("Kamera tidak ditemukan di perangkat ini. Gunakan tombol Unggah file.")
+        } else {
+          setErrorKamera(e instanceof Error ? e.message : "Gagal membuka kamera")
+        }
+      }
+    }
+    nyalakan()
+    return () => {
+      batal = true
+      hentikanStream()
+    }
+  }, [kamera, menghadap])
+
+  async function tangkapFoto() {
+    const video = videoRef.current
+    const target = kamera
+    if (!video || !video.videoWidth || !target) {
+      toast.error("Kamera belum siap")
+      return
+    }
+    setMenangkap(true)
+    try {
+      const maxDim = 2200
+      const skala = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight))
+      const canvas = document.createElement("canvas")
+      canvas.width = Math.round(video.videoWidth * skala)
+      canvas.height = Math.round(video.videoHeight * skala)
+      const ctx = canvas.getContext("2d")
+      if (!ctx) throw new Error("Browser tidak mendukung pemrosesan gambar")
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9))
+      if (!blob) throw new Error("Gagal mengambil foto")
+      const file = new File([blob], `${target.jenis}-kamera-${Date.now()}.jpg`, { type: "image/jpeg" })
+      setKamera(null)
+      await handleFile(target.jenis, file, null)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal mengambil foto")
+    } finally {
+      setMenangkap(false)
+    }
+  }
 
   async function handleFile(jenis: JenisDokumenBiodata, file: File | undefined, input: HTMLInputElement | null) {
     if (!file) return
@@ -403,63 +502,142 @@ export function DokumenBiodataFields({ ijazahUrl, kkUrl, onUnggah, onHapus, idPr
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {slots.map((s) => {
-        const ref = s.jenis === "ijazah" ? ijazahRef : kkRef
-        const sedangUnggah = uploading === s.jenis
-        const sedangHapus = menghapus === s.jenis
-        const inputId = `${idPrefix}-${s.jenis}`
-        return (
-          <div key={s.jenis} className="space-y-2 rounded-lg border border-dashed border-border/70 p-3">
-            <div className="flex items-start gap-2">
-              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <div className="min-w-0">
-                <Label htmlFor={inputId}>{s.label}</Label>
-                <p className="text-xs text-muted-foreground">{s.hint}</p>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {slots.map((s) => {
+          const ref = s.jenis === "ijazah" ? ijazahRef : kkRef
+          const sedangUnggah = uploading === s.jenis
+          const sedangHapus = menghapus === s.jenis
+          const inputId = `${idPrefix}-${s.jenis}`
+          return (
+            <div key={s.jenis} className="space-y-2 rounded-lg border border-dashed border-border/70 p-3">
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <div className="min-w-0">
+                  <Label htmlFor={inputId}>{s.label}</Label>
+                  <p className="text-xs text-muted-foreground">{s.hint}</p>
+                </div>
               </div>
-            </div>
 
-            {s.url ? (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
-                  <ExternalLink className="h-3.5 w-3.5" /> Lihat dokumen
-                </a>
+              {s.url ? (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+                    <ExternalLink className="h-3.5 w-3.5" /> Lihat dokumen
+                  </a>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={sedangHapus || sedangUnggah}
+                    onClick={() => handleHapus(s.jenis)}
+                  >
+                    {sedangHapus ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Trash2 className="mr-1 h-3.5 w-3.5" />}
+                    Hapus
+                  </Button>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">Belum ada dokumen.</p>
+              )}
+
+              <input
+                id={inputId}
+                ref={ref}
+                type="file"
+                accept="application/pdf,image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => handleFile(s.jenis, e.target.files?.[0], e.target)}
+              />
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="default"
                   size="sm"
-                  disabled={sedangHapus || sedangUnggah}
-                  onClick={() => handleHapus(s.jenis)}
+                  disabled={sedangUnggah || sedangHapus}
+                  onClick={() => setKamera({ jenis: s.jenis, label: s.label })}
                 >
-                  {sedangHapus ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Trash2 className="mr-1 h-3.5 w-3.5" />}
-                  Hapus
+                  {sedangUnggah ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Camera className="mr-1 h-3.5 w-3.5" />}
+                  Ambil Foto
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={sedangUnggah || sedangHapus}
+                  onClick={() => ref.current?.click()}
+                >
+                  {sedangUnggah ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Upload className="mr-1 h-3.5 w-3.5" />}
+                  {s.url ? "Ganti file" : "Unggah file"}
                 </Button>
               </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">Belum ada dokumen.</p>
-            )}
+              <p className="text-[11px] text-muted-foreground">Ambil foto langsung dengan kamera, atau unggah foto/PDF.</p>
+            </div>
+          )
+        })}
+      </div>
 
-            <input
-              id={inputId}
-              ref={ref}
-              type="file"
-              accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={(e) => handleFile(s.jenis, e.target.files?.[0], e.target)}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={sedangUnggah || sedangHapus}
-              onClick={() => ref.current?.click()}
-            >
-              {sedangUnggah ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Upload className="mr-1 h-3.5 w-3.5" />}
-              {s.url ? "Ganti dokumen" : "Unggah dokumen"}
-            </Button>
+      <Dialog
+        open={!!kamera}
+        onOpenChange={(open) => {
+          if (!open) setKamera(null)
+        }}
+      >
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Ambil Foto {kamera?.label}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border bg-slate-950">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="h-full w-full object-cover"
+                style={menghadap === "user" ? { transform: "scaleX(-1)" } : undefined}
+              />
+              {!kameraSiap && !errorKamera && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/80 text-sm text-slate-200">
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                  Menyalakan kamera…
+                </div>
+              )}
+              {errorKamera && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-950/90 p-4 text-center text-sm text-slate-200">
+                  {errorKamera}
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Pastikan seluruh dokumen terlihat jelas, tidak silau, dan tidak terpotong.
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setMenghadap((h) => (h === "environment" ? "user" : "environment"))}
+                disabled={!kameraSiap}
+              >
+                <RotateCcw className="mr-1 h-4 w-4" /> Balik Kamera
+              </Button>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => setKamera(null)}>
+                  Batal
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={tangkapFoto}
+                  disabled={!kameraSiap || menangkap || !!uploading}
+                >
+                  {menangkap ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Camera className="mr-1 h-4 w-4" />}
+                  Ambil Foto
+                </Button>
+              </div>
+            </div>
           </div>
-        )
-      })}
-    </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

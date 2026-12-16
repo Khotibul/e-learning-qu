@@ -212,7 +212,7 @@ export default function SiswaPengaturanPage() {
           <BiodataFields value={biodata} onChange={setBiodata} idPrefix="siswa" />
           <div className="border-t pt-4">
             <p className="text-sm font-semibold">Dokumen Pendukung</p>
-            <p className="mb-3 text-xs text-muted-foreground">Unggah ijazah/SKL dan Kartu Keluarga (PDF atau gambar, maks 10MB).</p>
+            <p className="mb-3 text-xs text-muted-foreground">Ambil foto langsung dengan kamera atau unggah foto/PDF ijazah/SKL dan Kartu Keluarga (maks 10MB).</p>
             <DokumenBiodataFields
               ijazahUrl={biodata.ijazahUrl}
               kkUrl={biodata.kkUrl}
